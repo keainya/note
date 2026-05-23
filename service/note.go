@@ -43,9 +43,7 @@ func NoteList(c *gin.Context) {
 	query := db.Model(&object.Note{}).Where("user_id = ?", userID)
 
 	if trash {
-		query = query.Where("deleted_at IS NOT NULL")
-	} else {
-		query = query.Where("deleted_at IS NULL")
+		query = query.Unscoped().Where("deleted_at IS NOT NULL")
 	}
 
 	if tagID != "" {
@@ -176,15 +174,14 @@ func NoteDelete(c *gin.Context) {
 	userID := c.GetString("user_id")
 	noteID := c.Param("id")
 
-	result := object.Database.
-		Where("id = ? AND user_id = ? AND deleted_at IS NULL", noteID, userID).
-		Delete(&object.Note{})
-
-	if result.RowsAffected == 0 {
+	db := object.Database
+	var note object.Note
+	if err := db.Where("id = ? AND user_id = ?", noteID, userID).First(&note).Error; err != nil {
 		c.JSON(http.StatusNotFound, Response{Code: 1004, Msg: "笔记不存在"})
 		return
 	}
 
+	db.Delete(&note)
 	c.JSON(http.StatusOK, Response{Code: 0, Msg: "已删除"})
 }
 
@@ -199,12 +196,12 @@ func NoteRestore(c *gin.Context) {
 		c.JSON(http.StatusNotFound, Response{Code: 1004, Msg: "笔记不存在"})
 		return
 	}
-	if note.DeletedAt == nil {
+	if !note.DeletedAt.Valid {
 		c.JSON(http.StatusBadRequest, Response{Code: -1, Msg: "笔记未被删除"})
 		return
 	}
 
-	db.Unscoped().Model(&note).Update("deleted_at", nil)
+	db.Unscoped().Model(&note).Update("deleted_at", gorm.DeletedAt{})
 
 	c.JSON(http.StatusOK, Response{Code: 0, Msg: "已恢复"})
 }
