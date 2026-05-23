@@ -1,0 +1,17 @@
+# 笔记系统配置文件
+# 复制此文件为 config.toml 并修改实际值
+
+[oauth]
+client_id     = "app_3f7a2b"
+client_secret = "sec_xyz789"
+redirect_uri  = "http://localhost:8080/api/auth/callback"
+auth_url      = "https://account.takemeto.icu/oauth/authorize"
+token_url     = "https://account.takemeto.icu/oauth/token"
+userinfo_url  = "https://account.takemeto.icu/oauth/userinfo"
+
+[session]
+# 请务必修改为随机字符串
+secret = "change-me-to-a-secure-random-key"
+
+[server]
+port = 8080

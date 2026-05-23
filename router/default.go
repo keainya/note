@@ -10,10 +10,13 @@ import (
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-contrib/sessions/cookie"
 	"github.com/gin-gonic/gin"
+	"github.com/keainya/service_temp/config"
+	"github.com/keainya/service_temp/middleware"
 	"github.com/keainya/service_temp/service"
 )
 
 func InitRouter(webFS embed.FS) *gin.Engine {
+	cfg := config.AppConfig
 	r := gin.Default()
 
 	// ---- CORS 中间件 ----
@@ -27,21 +30,51 @@ func InitRouter(webFS embed.FS) *gin.Engine {
 	}))
 
 	// ---- Session 中间件 ----
-	store := cookie.NewStore([]byte("change-me-to-a-secure-random-key"))
-	r.Use(sessions.Sessions("service_session", store))
+	store := cookie.NewStore([]byte(cfg.Session.Secret))
+	r.Use(sessions.Sessions("note_session", store))
 
-	// ---- 嵌入式前端静态文件 (NoRoute 兜底) ----
+	// ---- 静态文件 ----
 	staticFS, err := fs.Sub(webFS, "web")
 	if err != nil {
 		panic(err)
 	}
 	r.NoRoute(gin.WrapH(http.FileServer(http.FS(staticFS))))
 
-	// API 路由
+	// ---- 状态检查 ----
 	r.GET("/status", service.Status)
-	r.GET("/session/set", service.SessionSet)
-	r.GET("/session/get", service.SessionGet)
-	r.GET("/session/del", service.SessionDel)
+
+	// ---- 认证路由（无需登录） ----
+	auth := r.Group("/api/auth")
+	{
+		auth.GET("/login", service.AuthLogin)
+		auth.GET("/callback", service.AuthCallback)
+		auth.POST("/logout", middleware.AuthRequired(), service.AuthLogout)
+		auth.GET("/me", middleware.AuthRequired(), service.AuthMe)
+	}
+
+	// ---- 业务路由（需要登录） ----
+	api := r.Group("/api")
+	api.Use(middleware.AuthRequired())
+	{
+		// 笔记
+		api.GET("/notes", service.NoteList)
+		api.POST("/notes", service.NoteCreate)
+		api.GET("/notes/:id", service.NoteDetail)
+		api.PUT("/notes/:id", service.NoteUpdate)
+		api.DELETE("/notes/:id", service.NoteDelete)
+		api.POST("/notes/:id/restore", service.NoteRestore)
+
+		// 标签
+		api.GET("/tags", service.TagList)
+		api.POST("/tags", service.TagCreate)
+		api.PUT("/tags/:id", service.TagUpdate)
+		api.DELETE("/tags/:id", service.TagDelete)
+	}
 
 	return r
+}
+
+// SetMode 设置 Gin 运行模式
+func SetMode() {
+	gin.SetMode(gin.ReleaseMode)
 }

@@ -1,7 +1,6 @@
 package object
 
 import (
-	"fmt"
 	"os"
 
 	"github.com/glebarez/sqlite"
@@ -13,10 +12,12 @@ var Database *gorm.DB
 func init() {
 	os.MkdirAll("data", 0755)
 	var err error
-	Database, err = gorm.Open(sqlite.Open("data/service_temp.db"), &gorm.Config{})
+	Database, err = gorm.Open(sqlite.Open("data/note.db"), &gorm.Config{})
 	if err != nil {
 		panic(err)
 	}
 
-	fmt.Println(Database)
+	if err := Database.AutoMigrate(&Note{}, &Tag{}); err != nil {
+		panic(err)
+	}
 }
