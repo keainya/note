@@ -11,7 +11,7 @@ import (
 
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-gonic/gin"
-	"github.com/keainya/service_temp/config"
+	"github.com/keainya/note/config"
 )
 
 // AuthLogin GET /api/auth/login —— 重定向到 OAuth 授权页

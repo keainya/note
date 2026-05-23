@@ -10,9 +10,9 @@ import (
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-contrib/sessions/cookie"
 	"github.com/gin-gonic/gin"
-	"github.com/keainya/service_temp/config"
-	"github.com/keainya/service_temp/middleware"
-	"github.com/keainya/service_temp/service"
+	"github.com/keainya/note/config"
+	"github.com/keainya/note/middleware"
+	"github.com/keainya/note/service"
 )
 
 func InitRouter(webFS embed.FS) *gin.Engine {

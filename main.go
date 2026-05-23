@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/keainya/service_temp/config"
-	"github.com/keainya/service_temp/object"
-	"github.com/keainya/service_temp/router"
+	"github.com/keainya/note/config"
+	"github.com/keainya/note/object"
+	"github.com/keainya/note/router"
 )
 
 func main() {

@@ -5,7 +5,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
-	"github.com/keainya/service_temp/object"
+	"github.com/keainya/note/object"
 )
 
 type createTagRequest struct {
